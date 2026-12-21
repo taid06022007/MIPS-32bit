@@ -1,0 +1,16 @@
+# File tạm của trình soạn thảo và hệ điều hành
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# File tạm của VS Code (tùy chọn)
+.vscode/
+
+# File sinh ra khi mô phỏng / tổng hợp thử
+*.vvp
+*.vcd
+
+# Tài liệu ghi chú học tập cá nhân (không đẩy lên GitHub)
+README_STUDY.md
