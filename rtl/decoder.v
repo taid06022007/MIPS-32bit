@@ -1,15 +1,4 @@
 `timescale 1ns/1ps
-// ============================================================================
-// File: decoder.v
-// Chức năng: Giữ lệnh đang chạy trong 1 thanh ghi IR duy nhất (32-bit), rồi
-//   cắt các bit của lệnh đó ra thành từng trường để các khối khác dùng.
-// LƯU Ý QUAN TRỌNG CHO NGƯỜI MỚI:
-//   - Cả file này CHỈ có 1 thanh ghi (Flip-Flop) là ir_out -> mỗi thời điểm
-//     CPU chỉ xử lý đúng 1 lệnh (không chạy song song / không có vi lệnh).
-//   - Tất cả opcode, rs, rt, rd, shamt, funct, j_addr, imm_* bên dưới đều là
-//     dây dẫn nối thẳng (wire) cắt từ ir_out, không tốn thêm thanh ghi.
-// ============================================================================
-
 module decoder (
     input  wire        clk,
     input  wire        rst_n,
@@ -35,8 +24,6 @@ module decoder (
             ir_out <= instr_in;
         end
     end
-
-    // Cắt trực tiếp từng cụm bit từ ir_out (chỉ là dây nối, không phải thanh ghi)
     assign opcode   = ir_out[31:26];
     assign rs       = ir_out[25:21];
     assign rt       = ir_out[20:16];
@@ -44,10 +31,6 @@ module decoder (
     assign shamt    = ir_out[10:6];
     assign funct    = ir_out[5:0];
     assign j_addr   = ir_out[25:0];
-
-    // Mở rộng hằng số 16-bit lên 32-bit:
-    //   - imm_sext: chép bit dấu [15] sang 16 bit cao (giữ nguyên số âm/dương)
-    //   - imm_zext: điền toàn số 0 vào 16 bit cao (dùng cho ANDI/ORI/XORI/LUI)
     assign imm_sext = {{16{ir_out[15]}}, ir_out[15:0]};
     assign imm_zext = {16'h0000, ir_out[15:0]};
 

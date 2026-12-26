@@ -1,18 +1,4 @@
 `timescale 1ns/1ps
-// ============================================================================
-// File: control_fsm.v
-// Chức năng: "Bộ não" điều khiển nối cứng (Hardwired CU) của CPU.
-//   Nhận mã lệnh (opcode, funct) và điều phối từng bước theo FSM 5 trạng thái:
-//     IF -> ID -> EX -> MEM (chỉ LW/SW) -> WB (chỉ lệnh cần ghi thanh ghi)
-//   Số chu kỳ clock mỗi lệnh (vì SRAM cần 1 nhịp trễ nên IF & MEM mất 2 nhịp):
-//     - J, JR, BEQ, BNE, SYSCALL : 4 nhịp (IF[2] -> ID[1] -> EX[1])
-//     - R-type, I-type, LUI, JAL : 5 nhịp (IF[2] -> ID[1] -> EX[1] -> WB[1])
-//     - SW                       : 6 nhịp (IF[2] -> ID[1] -> EX[1] -> MEM[2])
-//     - LW                       : 7 nhịp (IF[2] -> ID[1] -> EX[1] -> MEM[2] -> WB[1])
-// ============================================================================
-
-`include "mips32_defs.vh"
-
 module control_fsm (
     input  wire       clk,
     input  wire       rst_n,
@@ -21,45 +7,36 @@ module control_fsm (
     input  wire       alu_flag_z,     // Cờ Zero tổ hợp từ ALU ở pha EX (BEQ/BNE)
     input  wire       mem_ready,      // Tín hiệu bộ nhớ đã sẵn sàng (qua BIU)
 
-    // Trạng thái & báo dừng / lỗi
-    output reg  [2:0] state,
+    // Báo dừng / lỗi
     output reg        halted,
     output reg        illegal_insn,
-
     // Điều khiển PC & IR
     output reg        pc_en,
     output reg  [1:0] pc_src,
     output reg        ir_en,
-
     // Điều khiển thanh ghi đệm liên công đoạn
-    output reg        ab_en,          // Chốt A (rs), B (rt) cuối pha ID
-    output reg        alu_out_en,     // Chốt kết quả ALU, Flags và PC+4 cuối pha EX
-
+    output reg        ab_en,          
+    output reg        alu_out_en,     
     // Điều khiển đầu vào & phép toán ALU
-    output reg        alu_src_b,      // 0: reg_b_q (rt), 1: hằng số Imm
-    output reg        imm_zero_ext,   // 0: Sign-Extend, 1: Zero-Extend
-    output reg        shift_var,      // 0: shamt[10:6], 1: reg_a_q[4:0] (SLLV/SRLV/SRAV)
+    output reg        alu_src_b,      
+    output reg        imm_zero_ext,   
+    output reg        shift_var,      
     output reg  [3:0] alu_op,
 
-    // Điều khiển BIU (reg_addr/reg_data) và Control Bus
-    output reg        addr_sel,       // 0: PC (IF), 1: reg_addr (MEM)
-    output reg        mar_en,         // Chốt địa chỉ (rs + off) vào reg_addr
-    output reg        mbr_en,         // Chốt dữ liệu vào reg_data
-    output reg        mbr_src_mem,    // 0: từ CPU (SW), 1: từ Bus (LW)
-    output reg        mem_req,        // Yêu cầu truy cập SRAM
-    output reg        mem_we,         // 0: đọc, 1: ghi
-
+    // Điều khiển Bus interface unit
+    output reg        addr_sel,      
+    output reg        mar_en,         
+    output reg        mbr_en,         
+    output reg        mbr_src_mem,    
+    output reg        mem_req,       
+    output reg        mem_we,         
     // Điều khiển ghi về Register File (WB)
     output reg        rf_we,
     output reg  [1:0] reg_dst,
     output reg  [1:0] wb_src
-);
-
-    // ------------------------------------------------------------------------
-    // 1. Nhìn opcode & funct để nhận diện lệnh hiện tại thuộc nhóm nào
-    // ------------------------------------------------------------------------
+)
+    // Xác minh nhóm để cho phase EX dựa vào op và func
     wire is_rtype = (opcode == `OP_RTYPE);
-
     wire is_rtype_alu = is_rtype && (
         (funct == `FUNCT_ADD)  || (funct == `FUNCT_ADDU) ||
         (funct == `FUNCT_SUB)  || (funct == `FUNCT_SUBU) ||
@@ -97,10 +74,8 @@ module control_fsm (
         is_rtype_alu || is_rtype_shift_imm || is_rtype_shift_var ||
         is_jr || is_syscall || is_itype_alu || is_lui ||
         is_load || is_store || is_beq || is_bne || is_j || is_jal;
-
-    // ------------------------------------------------------------------------
-    // 2. Lưu trạng thái FSM hiện tại và cờ báo dừng / lệnh không hợp lệ
-    // ------------------------------------------------------------------------
+    // memory state and set flag
+    reg [2:0] state;
     reg [2:0] next_state;
     reg       set_halt;
     reg       set_illegal;
@@ -116,14 +91,9 @@ module control_fsm (
             if (set_illegal) illegal_insn <= 1'b1;
         end
     end
-
-    // ------------------------------------------------------------------------
-    // 3. Quyết định bước tiếp theo và bật/tắt tín hiệu điều khiển ở mỗi bước
-    //    (Khối cập nhật PC được tách xuống Mục 4 để tránh vòng nhạy cảm giả
-    //     giữa alu_flag_z và alu_op trong trình mô phỏng Verilog.)
-    // ------------------------------------------------------------------------
+    // Next state and output logic
     always @(*) begin
-        // Mặc định an toàn cho mọi ngõ ra (ngăn ngừa tạo latch ngoài ý muốn)
+        // default
         next_state   = state;
         set_halt     = 1'b0;
         set_illegal  = 1'b0;
@@ -153,9 +123,7 @@ module control_fsm (
             next_state = state;
         end else begin
             case (state)
-                // ------------------------------------------------------------
-                // Pha 1: IF (Instruction Fetch) - Nạp lệnh từ SRAM vào IR
-                // ------------------------------------------------------------
+                // IF
                 `STATE_IF: begin
                     addr_sel = 1'b0; // Phát địa chỉ PC ra Address Bus
                     mem_req  = 1'b1;
@@ -166,9 +134,7 @@ module control_fsm (
                     end
                 end
 
-                // ------------------------------------------------------------
-                // Pha 2: ID (Instruction Decode) - Giải mã & đọc rs/rt vào A/B
-                // ------------------------------------------------------------
+                // ID (Instruction Decode) 
                 `STATE_ID: begin
                     ab_en = 1'b1;
                     if (!is_valid_insn) begin
@@ -179,9 +145,7 @@ module control_fsm (
                     end
                 end
 
-                // ------------------------------------------------------------
-                // Pha 3: EX (Execute) - Tính toán ALU, so sánh hoặc nhảy
-                // ------------------------------------------------------------
+                // EX (Execute) 
                 `STATE_EX: begin
                     alu_out_en = 1'b1; // Lưu kết quả ALU, cờ Flags và PC+4
 
@@ -250,9 +214,8 @@ module control_fsm (
                     end
                 end
 
-                // ------------------------------------------------------------
-                // Pha 4: MEM (Memory Access) - Đọc/ghi từ 32-bit qua MAR & MBR
-                // ------------------------------------------------------------
+
+                // MEM (Memory Access)
                 `STATE_MEM: begin
                     addr_sel = 1'b1; // Phát reg_addr (MAR) ra Address Bus
                     mem_req  = 1'b1;
@@ -267,10 +230,7 @@ module control_fsm (
                         end
                     end
                 end
-
-                // ------------------------------------------------------------
-                // Pha 5: WB (Write Back) - Ghi kết quả về tập thanh ghi RF
-                // ------------------------------------------------------------
+                //  WB (Write Back) - Ghi kết quả về tập thanh ghi RF
                 `STATE_WB: begin
                     rf_we = 1'b1;
                     if (is_jal) begin
@@ -295,10 +255,7 @@ module control_fsm (
             endcase
         end
     end
-
-    // ------------------------------------------------------------------------
-    // 4. Điều khiển cập nhật PC (tăng PC+4 ở cuối IF, hoặc nhảy/rẽ nhánh ở EX)
-    // ------------------------------------------------------------------------
+    // Điều khiển cập nhật PC (tăng PC+4 ở cuối IF, hoặc nhảy/rẽ nhánh ở EX)
     always @(*) begin
         pc_en  = 1'b0;
         pc_src = `PCSRC_PLUS4;

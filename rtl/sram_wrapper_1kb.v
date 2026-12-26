@@ -1,14 +1,4 @@
 `timescale 1ns/1ps
-// ============================================================================
-// File: sram_wrapper_1kb.v
-// Chức năng: Bọc bộ nhớ chính 1 KB (256 từ x 32-bit, dùng chung cho cả lệnh
-//   và dữ liệu) thành giao diện bắt tay đơn giản cho CPU.
-//   - Khi bật USE_SRAM_MACRO : ghép song song 4 khối OpenRAM 256x8 (mỗi khối
-//                              giữ 1 byte) để tạo thành bus dữ liệu 32-bit.
-//   - Khi không bật cờ trên  : dùng 1 mảng RAM giả lập có cùng độ trễ 1 nhịp
-//                              để chạy thử nhanh.
-// ============================================================================
-
 module sram_wrapper_1kb (
     input  wire        clk,
     input  wire        rst_n,
@@ -33,14 +23,8 @@ module sram_wrapper_1kb (
     end
 
 `ifdef USE_SRAM_MACRO
-    // ------------------------------------------------------------------------
-    // Chế độ SRAM Macro thật: ghép song song 4 macro dpram_1rw_1r_256x8
-    // ------------------------------------------------------------------------
     wire [31:0] macro_rdata;
     wire [7:0]  unused_dout1_b0, unused_dout1_b1, unused_dout1_b2, unused_dout1_b3;
-
-    // Chỉ dùng Port 0 (đọc/ghi) với chân tích cực thấp csb0/web0 của OpenRAM.
-    // 4 khối ghép song song, mỗi khối giữ 8 bit -> gộp lại thành 1 từ 32-bit.
     wire rd_en = issue_req & ~mem_we;
     wire wr_en = issue_req &  mem_we;
     wire csb   = ~(rd_en | wr_en);
@@ -110,9 +94,7 @@ module sram_wrapper_1kb (
 `endif
 
 `else
-    // ------------------------------------------------------------------------
     // Chế độ Behavioral RAM (tương đương chính xác từng chu kỳ với Macro thật)
-    // ------------------------------------------------------------------------
     reg [31:0] mem [0:255];
     reg [31:0] rdata_q;
 

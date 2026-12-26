@@ -17,10 +17,6 @@ module tb_mips32_soc;
     reg         rst_n;
     wire        halted;
     wire        illegal_insn;
-    wire [2:0]  dbg_state;
-    wire [31:0] dbg_pc;
-    wire [31:0] dbg_ir;
-    wire [3:0]  dbg_flags;
 
     // Tạo xung clock chu kỳ 20 ns (đủ dư thời gian cho độ trễ 3 ns của OpenRAM)
     initial clk = 1'b0;
@@ -30,11 +26,7 @@ module tb_mips32_soc;
         .clk          (clk),
         .rst_n        (rst_n),
         .halted       (halted),
-        .illegal_insn (illegal_insn),
-        .dbg_state    (dbg_state),
-        .dbg_pc       (dbg_pc),
-        .dbg_ir       (dbg_ir),
-        .dbg_flags    (dbg_flags)
+        .illegal_insn (illegal_insn)
     );
 
     // ------------------------------------------------------------------------
@@ -238,11 +230,11 @@ module tb_mips32_soc;
         end
 
         if (illegal_insn) begin
-            $display("FAIL: CPU raised illegal_insn at PC=0x%08h IR=0x%08h", dbg_pc, dbg_ir);
+            $display("FAIL: CPU raised illegal_insn at PC=0x%08h IR=0x%08h", dut.u_core.u_pc.pc_out, dut.u_core.u_decoder.ir_out);
             errors = errors + 1;
         end
         if (!halted) begin
-            $display("FAIL: Simulation timeout after %0d cycles (PC=0x%08h state=%0d)", cycles, dbg_pc, dbg_state);
+            $display("FAIL: Simulation timeout after %0d cycles (PC=0x%08h state=%0d)", cycles, dut.u_core.u_pc.pc_out, dut.u_core.u_ctrl.state);
             errors = errors + 1;
         end
 

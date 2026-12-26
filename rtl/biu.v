@@ -20,13 +20,11 @@ module biu (
     input  wire        mbr_src_mem,    // 0: lấy từ CPU (SW), 1: lấy từ Bus (LW)
     input  wire        ctrl_req,       // Yêu cầu đọc / ghi từ CU
     input  wire        ctrl_we,        // 0: đọc, 1: ghi
-
     // Giao tiếp nội bộ với CPU
     input  wire [31:0] pc_in,          // Địa chỉ lệnh từ PC
     input  wire [31:0] alu_addr_in,    // Địa chỉ dữ liệu từ ALU (rs + offset)
     input  wire [31:0] cpu_wdata_in,   // Dữ liệu ghi từ thanh ghi rt (reg_b_q)
     output wire [31:0] cpu_rdata_out,  // Dữ liệu đọc đưa về pha WB
-    output wire [31:0] mar_out,        // Giá trị reg_addr (dễ quan sát sóng)
     output wire        bus_ready_out,  // Báo về CU khi bộ nhớ hoàn tất
 
     // 3 Bus nối ra SRAM Wrapper
@@ -64,8 +62,7 @@ module biu (
     assign bus_we        = ctrl_we;
     assign bus_ready_out = bus_ready;
 
-    // Trả dữ liệu vừa đọc và địa chỉ MAR về bên trong CPU / để quan sát sóng
+    // Trả dữ liệu vừa đọc về bên trong CPU
     assign cpu_rdata_out = reg_data;
-    assign mar_out       = reg_addr;
 
 endmodule

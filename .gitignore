@@ -2,15 +2,28 @@
 *.swp
 *.swo
 *~
+.~*
 .DS_Store
 Thumbs.db
+
+# File sao lưu / tạm của draw.io
+*.drawio.bkp
+*.bkp
 
 # File tạm của VS Code (tùy chọn)
 .vscode/
 
-# File sinh ra khi mô phỏng / tổng hợp thử
+# File sinh ra khi mô phỏng / xem sóng / tổng hợp
 *.vvp
 *.vcd
+*.fst
+*.lxt2
+*.gtkw
+*.log
+*.blif
+*.dot
+*.edif
 
 # Tài liệu ghi chú học tập cá nhân (không đẩy lên GitHub)
 README_STUDY.md
+*studocu*.pdf
