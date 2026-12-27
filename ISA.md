@@ -81,8 +81,8 @@ J-type:  [ opcode ][                     j_addr                     ]   (6+26   
 |---|---|---|---|---|---|---:|---|---|---:|
 | ALU số học | `ADD` | `add rd, rs, rt` | `0x20` | `100000` | `ALU_ADD` (`0`) | `0` | `reg_a_q + reg_b_q` *(không bẫy tràn)* | `regs[rd] <= alu_out_q` | 5 |
 | ALU số học | `ADDU` | `addu rd, rs, rt` | `0x21` | `100001` | `ALU_ADD` (`0`) | `0` | `reg_a_q + reg_b_q` | `regs[rd] <= alu_out_q` | 5 |
-| ALU số học | `SUB` | `sub rd, rs, rt` | `0x22` | `100010` | `ALU_SUB` (`1`) | `0` | `reg_a_q + (~reg_b_q) + 1` *(không bẫy tràn)* | `regs[rd] <= alu_out_q` | 5 |
-| ALU số học | `SUBU` | `subu rd, rs, rt` | `0x23` | `100011` | `ALU_SUB` (`1`) | `0` | `reg_a_q + (~reg_b_q) + 1` | `regs[rd] <= alu_out_q` | 5 |
+| ALU số học | `SUB` | `sub rd, rs, rt` | `0x22` | `100010` | `ALU_SUB` (`1`) | `0` | `reg_a_q - reg_b_q` *(không bẫy tràn)* | `regs[rd] <= alu_out_q` | 5 |
+| ALU số học | `SUBU` | `subu rd, rs, rt` | `0x23` | `100011` | `ALU_SUB` (`1`) | `0` | `reg_a_q - reg_b_q` | `regs[rd] <= alu_out_q` | 5 |
 | ALU logic | `AND` | `and rd, rs, rt` | `0x24` | `100100` | `ALU_AND` (`2`) | `0` | `reg_a_q & reg_b_q` | `regs[rd] <= alu_out_q` | 5 |
 | ALU logic | `OR` | `or rd, rs, rt` | `0x25` | `100101` | `ALU_OR` (`3`) | `0` | `reg_a_q \| reg_b_q` | `regs[rd] <= alu_out_q` | 5 |
 | ALU logic | `XOR` | `xor rd, rs, rt` | `0x26` | `100110` | `ALU_XOR` (`4`) | `0` | `reg_a_q ^ reg_b_q` | `regs[rd] <= alu_out_q` | 5 |
@@ -155,12 +155,12 @@ J-type:  [ opcode ][                     j_addr                     ]   (6+26   
 
 | Hằng số | Giá trị | Công thức trong `rtl/alu.v` | Ghi chú cờ |
 |---|---:|---|---|
-| `ALU_ADD` | `4'd0` | `sum33 = {1'b0, a} + {1'b0, b}; result = sum33[31:0]` | Cập nhật `flag_c = sum33[32]`, `flag_v` |
-| `ALU_SUB` | `4'd1` | `diff33 = {1'b0, a} + {1'b0, ~b} + 33'd1; result = diff33[31:0]` | `flag_c = 1` nghĩa là `a >= b` *(không mượn)*; `flag_v` |
-| `ALU_AND` | `4'd2` | `a & b` | `flag_c = 0, flag_v = 0` |
-| `ALU_OR` | `4'd3` | `a \| b` | `flag_c = 0, flag_v = 0` |
-| `ALU_XOR` | `4'd4` | `a ^ b` | `flag_c = 0, flag_v = 0` |
-| `ALU_NOR` | `4'd5` | `~(a \| b)` | `flag_c = 0, flag_v = 0` |
+| `ALU_ADD` | `4'd0` | `a + b` | Cộng 32-bit |
+| `ALU_SUB` | `4'd1` | `a - b` | Trừ 32-bit |
+| `ALU_AND` | `4'd2` | `a & b` | Logic AND |
+| `ALU_OR` | `4'd3` | `a \| b` | Logic OR |
+| `ALU_XOR` | `4'd4` | `a ^ b` | Logic XOR |
+| `ALU_NOR` | `4'd5` | `~(a \| b)` | Logic NOR |
 | `ALU_SLT` | `4'd6` | `($signed(a) < $signed(b)) ? 32'd1 : 32'd0` | So sánh có dấu bù 2 |
 | `ALU_SLTU` | `4'd7` | `(a < b) ? 32'd1 : 32'd0` | So sánh không dấu |
 | `ALU_SLL` | `4'd8` | `b << shamt` | Dịch trái logic *(dịch toán hạng `b`)* |
@@ -168,7 +168,7 @@ J-type:  [ opcode ][                     j_addr                     ]   (6+26   
 | `ALU_SRA` | `4'd10` | `$signed(b) >>> shamt` | Dịch phải số học *(giữ bit dấu)* |
 | `ALU_LUI` | `4'd11` | `{b[15:0], 16'h0000}` | Đẩy 16 bit thấp lên 16 bit cao |
 
-*(Luôn tính `flag_z = (result == 32'h0)` và `flag_n = result[31]`. Ở cấp `mips32_core.v`, chỉ **`flag_z`** được nối về `u_ctrl`; `flag_n`, `flag_c`, `flag_v` được để hở sau khi bỏ dây debug.)*
+*(ALU chỉ xuất duy nhất cờ **`flag_z = (result == 32'h0)`** nối về `u_ctrl` cho `BEQ`/`BNE`.)*
 
 ### 5.2. Mã trạng thái FSM & 3 bộ MUX đa ngõ
 
@@ -184,7 +184,7 @@ J-type:  [ opcode ][                     j_addr                     ]   (6+26   
 
 ## 6. Đặc thù triển khai thực tế trong RTL *(quan trọng khi báo cáo & vấn đáp)*
 
-1. **`ADD`/`ADDU`, `SUB`/`SUBU`, `ADDI`/`ADDIU` chạy giống hệt nhau:** lõi không có khối CP0 xử lý ngắt/bẫy tràn số và `flag_v` không nối vào `u_ctrl`, nên cặp lệnh có/không dấu cho cùng kết quả 32-bit bù 2.
+1. **`ADD`/`ADDU`, `SUB`/`SUBU`, `ADDI`/`ADDIU` chạy giống hệt nhau:** lõi không có khối CP0 xử lý ngắt/bẫy tràn số và `alu.v` chỉ xuất `flag_z`, nên cặp lệnh có/không dấu cho cùng kết quả 32-bit bù 2.
 2. **Toán hạng của các lệnh dịch bit là `rt` (`b`), không phải `rs` (`a`):** khớp chuẩn MIPS32 (`b << shamt`, `b >> shamt`, `$signed(b) >>> shamt`). Với `SLLV`/`SRLV`/`SRAV`, chỉ 5 bit thấp `reg_a_q[4:0]` (`0..31`) được dùng làm số bit dịch.
 3. **`SLTIU` mở rộng dấu trước rồi so sánh không dấu:** `imm_zero_ext = 0` đưa `imm_sext` vào `alu_b`, sau đó `ALU_SLTU` so `a < b` không dấu (ví dụ `sltiu $19, $1, -1` so sánh `15 < 32'hFFFF_FFFF` → trả `1`, có kiểm chứng trong [`tb/tb_mips32_soc.v`](tb/tb_mips32_soc.v)).
 4. **`NOP` là `32'h0000_0000` (`sll $0, $0, 0`):** hợp lệ, vẫn đi đủ 5 chu kỳ (`IF → ID → EX → WB`); phép ghi vào `$0` bị chặn cứng bởi `waddr != 5'd0` trong [`rtl/regfile.v`](rtl/regfile.v).

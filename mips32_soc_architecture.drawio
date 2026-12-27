@@ -301,7 +301,7 @@
         <mxCell id="clbl_23" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontStyle=1;fontColor=#1E293B;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=none;" value="ctrl: alu_src_b" vertex="1">
           <mxGeometry height="18" width="96" x="1319" y="697" as="geometry" />
         </mxCell>
-        <mxCell id="u_alu" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.8;fontSize=10;fontColor=#1E3A8A;align=center;verticalAlign=middle;spacingLeft=4;spacingTop=4;" value="&lt;b&gt;u_alu (alu.v)&lt;/b&gt;&lt;br&gt;&lt;br&gt;ALU + Barrel Shifter&lt;br&gt;(ADD, SUB, AND, OR,&lt;br&gt;XOR, NOR, SLT, SLTU,&lt;br&gt;SLL, SRL, SRA, LUI)&lt;br&gt;&lt;br&gt;Cờ dùng: &lt;b&gt;flag_z&lt;/b&gt;&lt;br&gt;(n/c/v để hở ở top)" vertex="1">
+        <mxCell id="u_alu" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.8;fontSize=10;fontColor=#1E3A8A;align=center;verticalAlign=middle;spacingLeft=4;spacingTop=4;" value="&lt;b&gt;u_alu (alu.v)&lt;/b&gt;&lt;br&gt;&lt;br&gt;ALU + Barrel Shifter&lt;br&gt;(ADD, SUB, AND, OR,&lt;br&gt;XOR, NOR, SLT, SLTU,&lt;br&gt;SLL, SRL, SRA, LUI)&lt;br&gt;&lt;br&gt;Cờ dùng: &lt;b&gt;flag_z&lt;/b&gt;" vertex="1">
           <mxGeometry height="300" width="164" x="1446" y="540" as="geometry" />
         </mxCell>
         <mxCell id="cstub_24" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;fontFamily=Arial;strokeColor=#334155;strokeWidth=1.4;dashed=1;dashPattern=5 4;startArrow=none;endArrow=block;endFill=1;endSize=6;jumpStyle=none;fontSize=9.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;spacingTop=1;spacingBottom=1;" value="">
@@ -847,9 +847,6 @@
             <mxPoint x="1696" y="698" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="wl_ares" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=8.5;fontStyle=0;fontColor=#0F172A;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=none;" value="alu_result" vertex="1">
-          <mxGeometry height="18" width="60" x="1626" y="678" as="geometry" />
-        </mxCell>
         <mxCell id="dot_52" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#1E293B;strokeColor=#1E293B;strokeWidth=1;" value="" vertex="1">
           <mxGeometry height="8" width="8" x="1644" y="694" as="geometry" />
         </mxCell>
@@ -862,8 +859,11 @@
             <mxPoint x="1942" y="608" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="wl_amar" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=9;fontStyle=0;fontColor=#0F172A;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=none;" value="alu_addr_in (rs + off)" vertex="1">
-          <mxGeometry height="18" width="134" x="1709" y="599" as="geometry" />
+        <mxCell id="wl_ares" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=8.5;fontStyle=0;fontColor=#0F172A;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;" value="alu_result" vertex="1">
+          <mxGeometry height="18" width="54" x="1627" y="706" as="geometry" />
+        </mxCell>
+        <mxCell id="wl_amar" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=9;fontStyle=0;fontColor=#0F172A;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;" value="alu_addr_in (rs + off)" vertex="1">
+          <mxGeometry height="18" width="128" x="1696" y="614" as="geometry" />
         </mxCell>
         <mxCell id="w_mar_mux" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;fontFamily=Arial;strokeColor=#1E293B;strokeWidth=2;startArrow=none;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=8;fontSize=9.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;spacingTop=1;spacingBottom=1;" value="">
           <mxGeometry relative="1" as="geometry">

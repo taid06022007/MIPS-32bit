@@ -162,10 +162,7 @@ module mips32_core #(
         .shamt  (alu_shamt),
         .alu_op (alu_op),
         .result (alu_result),
-        .flag_z (alu_flag_z),
-        .flag_n (),
-        .flag_c (),
-        .flag_v ()
+        .flag_z (alu_flag_z)
     );
 
     control_fsm u_ctrl (

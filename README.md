@@ -28,7 +28,7 @@ Bộ nhớ chính **1 KB (`256 × 32-bit`, Von Neumann)** được đóng gói t
 │   ├── pc_reg.v                             # Thanh ghi bộ đếm chương trình (PC)
 │   ├── decoder.v                            # Thanh ghi lệnh (IR) & tách trường bit
 │   ├── regfile.v                            # Tập thanh ghi 32 x 32-bit ($0 luôn bằng 0)
-│   ├── alu.v                                # ALU, dịch bit Barrel Shifter & 4 cờ Z/N/C/V
+│   ├── alu.v                                # ALU, dịch bit Barrel Shifter & cờ Z
 │   ├── control_fsm.v                        # Khối điều khiển nối cứng (FSM 5 trạng thái)
 │   ├── biu.v                                # Giao diện Bus: reg_addr (MAR), reg_data (MBR)
 │   ├── mips32_core.v                        # Lõi CPU ghép 6 khối con & thanh ghi đệm
