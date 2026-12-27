@@ -1,15 +1,4 @@
 `timescale 1ns/1ps
-// ============================================================================
-// File: alu.v
-// Chức năng: Bộ tính toán chính của CPU (cộng, trừ, logic, so sánh, dịch bit)
-//   và tạo 4 cờ báo trạng thái:
-//     - flag_z (Zero)     : kết quả bằng 0 (dùng để kiểm tra BEQ / BNE)
-//     - flag_n (Negative) : kết quả âm (bit dấu cao nhất = 1)
-//     - flag_c (Carry)    : có nhớ ra ngoài 32 bit (cộng/trừ không dấu)
-//     - flag_v (Overflow) : tràn số có dấu bù 2
-// Lưu ý MIPS32: Các lệnh dịch bit sẽ dịch đầu vào b (rt), không phải a (rs).
-// ============================================================================
-
 `include "mips32_defs.vh"
 
 module alu (
