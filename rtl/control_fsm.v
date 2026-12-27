@@ -148,7 +148,6 @@ module control_fsm (
                 // EX (Execute) 
                 `STATE_EX: begin
                     alu_out_en = 1'b1; // Lưu kết quả ALU, cờ Flags và PC+4
-
                     if (is_syscall) begin
                         set_halt   = 1'b1;
                         next_state = `STATE_IF;
@@ -213,8 +212,6 @@ module control_fsm (
                         next_state = `STATE_WB;
                     end
                 end
-
-
                 // MEM (Memory Access)
                 `STATE_MEM: begin
                     addr_sel = 1'b1; // Phát reg_addr (MAR) ra Address Bus
