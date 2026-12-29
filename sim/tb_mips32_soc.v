@@ -1,16 +1,5 @@
 `timescale 1ns/1ps
-// ============================================================================
-// File: tb_mips32_soc.v
-// Chức năng: Chương trình kiểm tra tự động cho toàn bộ hệ thống CPU + SRAM.
-//   Chạy được ở cả 2 chế độ:
-//     - Mặc định        : dùng RAM giả lập (Behavioral).
-//     - -DUSE_SRAM_MACRO: dùng 4 khối SRAM Macro OpenRAM thật.
-//   Tự nạp chương trình mẫu vào bộ nhớ, cho CPU chạy đến SYSCALL rồi so khớp
-//   tất cả 32 thanh ghi và các ô nhớ kết quả.
-// ============================================================================
-
 `include "mips32_defs.vh"
-
 module tb_mips32_soc;
 
     reg         clk;
@@ -21,6 +10,19 @@ module tb_mips32_soc;
     // Tạo xung clock chu kỳ 20 ns (đủ dư thời gian cho độ trễ 3 ns của OpenRAM)
     initial clk = 1'b0;
     always #10 clk = ~clk;
+`ifdef CADENCE
+    initial begin
+        $shm_open("waves.shm");
+        $shm_probe(tb_mips32_soc, "AS");
+    end
+`else
+`ifdef DUMP_VCD
+    initial begin
+        $dumpfile(`DUMP_VCD);
+        $dumpvars(0, tb_mips32_soc);
+    end
+`endif
+`endif
 
     mips32_soc_top dut (
         .clk          (clk),
@@ -29,9 +31,6 @@ module tb_mips32_soc;
         .illegal_insn (illegal_insn)
     );
 
-    // ------------------------------------------------------------------------
-    // Hàm mã hóa lệnh MIPS32 (R / I / J)
-    // ------------------------------------------------------------------------
     function [31:0] enc_r;
         input [4:0] rs, rt, rd, shamt;
         input [5:0] funct;
@@ -56,10 +55,6 @@ module tb_mips32_soc;
             enc_j = {op, target_byte_addr[27:2]};
         end
     endfunction
-
-    // ------------------------------------------------------------------------
-    // Tác vụ nạp / đọc 1 từ 32-bit trong SRAM (tương thích cả 2 chế độ)
-    // ------------------------------------------------------------------------
     task write_sram_word;
         input integer idx;
         input [31:0]  data;
@@ -93,6 +88,7 @@ module tb_mips32_soc;
     integer cycles;
     integer k;
 
+`ifndef GLS
     task check_reg;
         input integer reg_num;
         input [31:0]  expected;
@@ -105,6 +101,7 @@ module tb_mips32_soc;
             end
         end
     endtask
+`endif
 
     task check_mem;
         input integer word_idx;
@@ -118,31 +115,13 @@ module tb_mips32_soc;
             end
         end
     endtask
-
-    // ------------------------------------------------------------------------
-    // Khởi tạo VCD (tùy chọn khi định nghĩa DUMP_VCD)
-    // ------------------------------------------------------------------------
-`ifdef DUMP_VCD
-    initial begin
-        $dumpfile(`DUMP_VCD);
-        $dumpvars(0, tb_mips32_soc);
-    end
-`endif
-
-    // ------------------------------------------------------------------------
-    // Nạp chương trình kiểm tra và thực thi
-    // ------------------------------------------------------------------------
     initial begin
         errors = 0;
         cycles = 0;
         rst_n  = 1'b0;
-
-        // Xóa sạch toàn bộ 256 từ SRAM (1 KB)
         for (k = 0; k < 256; k = k + 1) begin
             write_sram_word(k, 32'h0000_0000);
         end
-
-        // --- Nhóm 1: $zero bất biến, ALU & Logic ---
         write_sram_word(0,  enc_i(`OP_ADDI,  0,  0, 16'd123));            // addi  $0, $0, 123  ($0=0)
         write_sram_word(1,  enc_i(`OP_ADDI,  0,  1, 16'd15));             // addi  $1, $0, 15   ($1=15)
         write_sram_word(2,  enc_i(`OP_ADDI,  0,  2, -16'sd5));            // addi  $2, $0, -5   ($2=0xFFFFFFFB)
@@ -155,21 +134,15 @@ module tb_mips32_soc;
         write_sram_word(9,  enc_r(1,  2,  9, 0, `FUNCT_OR));              // or    $9, $1, $2   ($9=0xFFFFFFFF)
         write_sram_word(10, enc_r(1,  3, 10, 0, `FUNCT_XOR));             // xor   $10,$1, $3   ($10=0xFFFFFFF0)
         write_sram_word(11, enc_r(1,  0, 11, 0, `FUNCT_NOR));             // nor   $11,$1, $0   ($11=0xFFFFFFF0)
-
-        // --- Nhóm 2: Immediate logic (Zero-Extend) & LUI ---
         write_sram_word(12, enc_i(`OP_ANDI,  3, 12, 16'hF00F));           // andi  $12,$3, 0xF00F
         write_sram_word(13, enc_i(`OP_ORI,   0, 13, 16'hF00F));           // ori   $13,$0, 0xF00F
         write_sram_word(14, enc_i(`OP_XORI,  3, 14, 16'hF00F));           // xori  $14,$3, 0xF00F
         write_sram_word(15, enc_i(`OP_LUI,   0, 15, 16'h1234));           // lui   $15,0x1234
-        write_sram_word(16, enc_i(`OP_ORI,  15, 15, 16'h5678));           // ori   $15,$15,0x5678
-
-        // --- Nhóm 3: So sánh có dấu & không dấu ---
+        write_sram_word(16, enc_i(`OP_ORI,  15, 15, 16'h5678));           // ori   $15,$15,0x5678-
         write_sram_word(17, enc_r(2,  1, 16, 0, `FUNCT_SLT));             // slt   $16,$2, $1   (1)
         write_sram_word(18, enc_r(2,  1, 17, 0, `FUNCT_SLTU));            // sltu  $17,$2, $1   (0)
         write_sram_word(19, enc_i(`OP_SLTI,  2, 18, 16'd0));              // slti  $18,$2, 0    (1)
         write_sram_word(20, enc_i(`OP_SLTIU, 1, 19, -16'sd1));            // sltiu $19,$1, -1   (1)
-
-        // --- Nhóm 4: Dịch bit cố định & biến (dịch toán hạng rt!) ---
         write_sram_word(21, enc_r(0,  1, 20, 4, `FUNCT_SLL));             // sll   $20,$1, 4    (0xF0)
         write_sram_word(22, enc_r(0,  3, 21, 28,`FUNCT_SRL));             // srl   $21,$3, 28   (0x0F)
         write_sram_word(23, enc_r(0,  7, 22, 2, `FUNCT_SRA));             // sra   $22,$7, 2    (-5)
@@ -230,15 +203,24 @@ module tb_mips32_soc;
         end
 
         if (illegal_insn) begin
+`ifdef GLS
+            $display("FAIL: CPU raised illegal_insn at cycle=%0d", cycles);
+`else
             $display("FAIL: CPU raised illegal_insn at PC=0x%08h IR=0x%08h", dut.u_core.u_pc.pc_out, dut.u_core.u_decoder.ir_out);
+`endif
             errors = errors + 1;
         end
         if (!halted) begin
+`ifdef GLS
+            $display("FAIL: Simulation timeout after %0d cycles", cycles);
+`else
             $display("FAIL: Simulation timeout after %0d cycles (PC=0x%08h state=%0d)", cycles, dut.u_core.u_pc.pc_out, dut.u_core.u_ctrl.state);
+`endif
             errors = errors + 1;
         end
 
-        // Kiểm tra toàn bộ 32 thanh ghi
+`ifndef GLS
+        // Kiểm tra toàn bộ 32 thanh ghi (chỉ thực hiện ở chế độ RTL)
         check_reg(0,  32'h0000_0000);
         check_reg(1,  32'd15);
         check_reg(2,  32'hFFFF_FFFB);
@@ -271,6 +253,7 @@ module tb_mips32_soc;
         check_reg(29, 32'h0000_03FC);
         check_reg(30, 32'd195);
         check_reg(31, 32'h0000_00C8);
+`endif
 
         // Kiểm tra mảng 1..10 trong SRAM
         for (k = 0; k < 10; k = k + 1) begin
@@ -284,10 +267,14 @@ module tb_mips32_soc;
         check_mem(192, 32'd95);          // 0x0300 (kết quả 40 + 55)
 
         if (errors == 0) begin
+`ifdef GLS
+            $display("ALL MIPS32 EDU TESTS PASSED (0 errors, mode=GLS_SRAM_MACRO, cycles=%0d)", cycles);
+`else
 `ifdef USE_SRAM_MACRO
             $display("ALL MIPS32 EDU TESTS PASSED (0 errors, mode=USE_SRAM_MACRO, cycles=%0d)", cycles);
 `else
             $display("ALL MIPS32 EDU TESTS PASSED (0 errors, mode=BEHAVIORAL, cycles=%0d)", cycles);
+`endif
 `endif
         end else begin
             $display("MIPS32 EDU TESTS FAILED (%0d errors, cycles=%0d)", errors, cycles);

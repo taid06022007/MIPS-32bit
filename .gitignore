@@ -13,7 +13,7 @@ Thumbs.db
 # File tạm của VS Code (tùy chọn)
 .vscode/
 
-# File sinh ra khi mô phỏng / xem sóng / tổng hợp
+# File sinh ra khi mô phỏng / xem sóng / tổng hợp (Open-source)
 *.vvp
 *.vcd
 *.fst
@@ -23,6 +23,33 @@ Thumbs.db
 *.blif
 *.dot
 *.edif
+
+# Cadence Xcelium / SimVision temporary outputs & waveforms
+sim/xcelium.d/
+sim/.simvision/
+sim/waves.shm/
+sim/*.log
+sim/*.history
+sim/*.key
+sim/simvision*.diag
+
+# Cadence Genus temporary / large files
+syn/outputs/*.sdf
+syn/logs/*.cmd
+syn/fv/
+syn/genus.log*
+syn/genus.cmd*
+syn/.pbs_*
+
+# Cadence GLS temporary outputs & waveforms
+GLS/xcelium.d/
+GLS/.simvision/
+GLS/waves.shm/
+GLS/*.log
+GLS/*.history
+GLS/*.key
+GLS/*.sdf.X
+GLS/simvision*.diag
 
 # Tài liệu ghi chú học tập cá nhân (không đẩy lên GitHub)
 README_STUDY.md
