@@ -1,4 +1,4 @@
-
+// Tách kiến trúc tập lệnh
 `ifndef MIPS32_DEFS_VH
 `define MIPS32_DEFS_VH
 // State diagramm

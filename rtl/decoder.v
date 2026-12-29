@@ -4,7 +4,6 @@ module decoder (
     input  wire        rst_n,
     input  wire        ir_en,      // Cho phép chốt lệnh mới vào IR ở cuối pha IF
     input  wire [31:0] instr_in,   // Mã lệnh 32-bit đọc từ SRAM
-    output reg  [31:0] ir_out,     // Giá trị thanh ghi lệnh IR hiện hành
     output wire [5:0]  opcode,     // [31:26] Mã thao tác chính
     output wire [4:0]  rs,         // [25:21] Thanh ghi nguồn 1
     output wire [4:0]  rt,         // [20:16] Thanh ghi nguồn 2 / đích (I-type)
@@ -16,7 +15,8 @@ module decoder (
     output wire [31:0] imm_zext    // Mở rộng 0   16 -> 32 bit (ANDI/ORI/XORI/LUI)
 );
 
-    // Thanh ghi lệnh IR — chỉ cập nhật khi khối điều khiển bật ir_en = 1
+    // Thanh ghi lệnh IR nội bộ — chỉ cập nhật khi khối điều khiển bật ir_en = 1
+    reg [31:0] ir_out;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             ir_out <= 32'h0000_0000;

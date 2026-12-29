@@ -34,7 +34,7 @@ module control_fsm (
     output reg        rf_we,
     output reg  [1:0] reg_dst,
     output reg  [1:0] wb_src
-)
+);
     // Xác minh nhóm để cho phase EX dựa vào op và func
     wire is_rtype = (opcode == `OP_RTYPE);
     wire is_rtype_alu = is_rtype && (

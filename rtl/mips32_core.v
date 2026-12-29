@@ -26,7 +26,6 @@ module mips32_core #(
     reg  [31:0] pc_next;
     // Control , Decoder
     wire        ir_en;
-    wire [31:0] ir_out;
     wire [5:0]  opcode;
     wire [4:0]  rs, rt, rd, shamt;
     wire [5:0]  funct;
@@ -132,7 +131,6 @@ module mips32_core #(
         .rst_n    (rst_n),
         .ir_en    (ir_en),
         .instr_in (mem_rdata),
-        .ir_out   (ir_out),
         .opcode   (opcode),
         .rs       (rs),
         .rt       (rt),
