@@ -32,6 +32,8 @@ sim/*.log
 sim/*.history
 sim/*.key
 sim/simvision*.diag
+sim/.symbolnamelist
+sim/.symbolportinfomap
 
 # Cadence Genus temporary / large files
 syn/outputs/*.sdf
@@ -40,6 +42,7 @@ syn/fv/
 syn/genus.log*
 syn/genus.cmd*
 syn/.pbs_*
+syn/.rs_*.tstamp
 
 # Cadence GLS temporary outputs & waveforms
 GLS/xcelium.d/

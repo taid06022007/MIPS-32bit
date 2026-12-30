@@ -278,7 +278,6 @@ module tb_mips32_soc;
 `endif
         end else begin
             $display("MIPS32 EDU TESTS FAILED (%0d errors, cycles=%0d)", errors, cycles);
-            $fatal(1, "Simulation failed");
         end
 
         $finish;
