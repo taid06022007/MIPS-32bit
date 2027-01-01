@@ -1,7 +1,3 @@
-// =============================================================================
-// Filelist chạy Gate-Level Simulation (GLS) với Netlist + FreePDK45 + OpenRAM
-// Chạy từ thư mục GLS/ :  ./run_gls.sh [sdf|zerodelay|gui|view]
-// =============================================================================
 
 // 1. Include directory for Verilog-2001 header (mips32_defs.vh cho testbench)
 +incdir+../rtl

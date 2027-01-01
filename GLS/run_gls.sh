@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Script chạy Gate-Level Simulation (GLS) trên Cadence Xcelium 
-# Cách dùng (tại thư mục GLS/):
 #   ./run_gls.sh             # Chạy Timing GLS có SDF (mặc định) + tạo waves.shm
 #   ./run_gls.sh sdf         # Giống trên (Timing GLS có SDF)
 #   ./run_gls.sh zerodelay   # Chạy Zero-Delay GLS (bỏ qua SDF/timing check)
